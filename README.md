@@ -4,7 +4,13 @@ Unofficial Windows desktop utility. Not affiliated with OpenAI.
 
 Launch two independently signed-in Codex desktop profiles using one existing Windows installation.
 
-## Get Started
+## Download
+
+The portable Windows executable is published under [GitHub Releases](https://github.com/CyrusVibeCoding/CodexLauncher/releases). Download `CodexLauncher.exe` and run it if available. No ZIP extraction or installer is required. The executable is unsigned; Windows may display a SmartScreen warning. You can review the source and compare the SHA-256 checksum provided with the release.
+
+The official Codex desktop app must already be installed. The original PowerShell and CMD files remain available as an alternative.
+
+## Get Started (script version)
 1. Extract the entire ZIP to a normal folder on your Windows PC.
 2. Double-click Launch.cmd. No installer or additional runtime is required.
 3. The launcher detects your registered OpenAI.Codex Windows app.
