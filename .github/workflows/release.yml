@@ -26,7 +26,15 @@ jobs:
           $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
           if (-not (Test-Path $csc)) { throw 'Windows .NET Framework compiler not found' }
           $null = New-Item -ItemType Directory -Force -Path dist
-          & $csc /nologo /target:winexe /platform:anycpu /optimize+ /reference:System.Windows.Forms.dll /out:dist/CodexLauncher.exe /resource:CodexLauncher.ps1,CodexLauncher.Script src/Program.cs
+          $source = (Resolve-Path -LiteralPath 'src\Program.cs').Path
+          $resource = (Resolve-Path -LiteralPath 'CodexLauncher.ps1').Path
+          $output = Join-Path (Resolve-Path -LiteralPath dist).Path 'CodexLauncher.exe'
+          $compilerArgs = @(
+            '/nologo', '/target:winexe', '/platform:anycpu', '/optimize+',
+            '/reference:System.Windows.Forms.dll', "/out:$output",
+            "/resource:$resource,CodexLauncher.Script", $source
+          )
+          & $csc @compilerArgs
           if ($LASTEXITCODE -ne 0) { throw "Compiler exited $LASTEXITCODE" }
           $path = (Resolve-Path dist/CodexLauncher.exe).Path
           $bytes = [IO.File]::ReadAllBytes($path)
