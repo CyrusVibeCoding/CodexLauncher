@@ -1,4 +1,4 @@
-# Codex Launcher 1.0
+# Codex Launcher 1.1
 
 Unofficial Windows desktop utility. Not affiliated with OpenAI.
 
@@ -6,7 +6,7 @@ Launch two independently signed-in Codex desktop profiles using one existing Win
 
 ## Download
 
-The portable Windows executable is published under [GitHub Releases](https://github.com/CyrusVibeCoding/CodexLauncher/releases). Download `CodexLauncher.exe` and run it if available. No ZIP extraction or installer is required. The executable is unsigned; Windows may display a SmartScreen warning. You can review the source and compare the SHA-256 checksum provided with the release.
+**[Download CodexLauncher.exe](https://github.com/CyrusVibeCoding/CodexLauncher/releases/latest/download/CodexLauncher.exe)** from the latest [GitHub release](https://github.com/CyrusVibeCoding/CodexLauncher/releases/latest) and run it. No ZIP extraction or installer is required. The executable is unsigned; Windows may display a SmartScreen warning. You can review the source and compare the SHA-256 checksum provided with the release.
 
 The official Codex desktop app must already be installed. The original PowerShell and CMD files remain available as an alternative.
 
@@ -27,6 +27,12 @@ The official Codex desktop app must already be installed. The original PowerShel
 The first launch might trigger the official Codex Windows sandbox setup.
 Do not approve anything unexpected. If a browser callback goes to the wrong
 window, do not continue; verify each account separately.
+
+## What's new in 1.1
+
+- Refined dark interface with clearer profile cards and installation status.
+- Matching custom executable, taskbar and window icon.
+- Existing isolated profile location and launch logic are unchanged.
 
 ## What It Does
 - Main account: opens the registered desktop app normally.
