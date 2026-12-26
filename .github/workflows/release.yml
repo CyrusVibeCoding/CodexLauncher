@@ -1,0 +1,55 @@
+name: Build and publish Windows v1.0.0
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: codex-launcher-v1-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build Windows executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (-not (Test-Path $csc)) { throw 'Windows .NET Framework compiler not found' }
+          $null = New-Item -ItemType Directory -Force -Path dist
+          & $csc /nologo /target:winexe /platform:anycpu /optimize+ /reference:System.Windows.Forms.dll /out:dist/CodexLauncher.exe /resource:CodexLauncher.ps1,CodexLauncher.Script src/Program.cs
+          if ($LASTEXITCODE -ne 0) { throw "Compiler exited $LASTEXITCODE" }
+          $path = (Resolve-Path dist/CodexLauncher.exe).Path
+          $bytes = [IO.File]::ReadAllBytes($path)
+          if ($bytes.Length -lt 4096 -or $bytes[0] -ne 77 -or $bytes[1] -ne 90) { throw 'Invalid executable' }
+          $name = [Reflection.AssemblyName]::GetAssemblyName($path)
+          if ($name.Version.ToString() -ne '1.0.0.0') { throw 'Incorrect executable version' }
+          $hash = (Get-FileHash $path -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  CodexLauncher.exe" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $notes = @'
+          Download **CodexLauncher.exe** and run it on Windows. No installer or separate downloads are needed; the official Codex desktop app must already be installed.
+
+          - Embeds the original launcher and preserves its separate-profile logic.
+          - Uses Windows PowerShell and the built-in .NET Framework.
+          - The original script was confirmed working by the initial user. The executable is built and structurally verified by CI, not interactively tested against the installed Codex app.
+          - This is an unofficial, experimental launcher. Verify that the second account opens separately before signing in. It does not change your proper account entitlements.
+          - The executable is unsigned; Windows may show a SmartScreen warning. The source and SHA-256 checksum are available for inspection.
+          '@
+          $notes | Set-Content -Encoding utf8 release-notes.md
+          gh release create v1.0.0 dist/CodexLauncher.exe dist/SHA256SUMS.txt --target $env:GITHUB_SHA --title 'Codex Launcher v1.0.0' --notes-file release-notes.md
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub release creation failed' }
