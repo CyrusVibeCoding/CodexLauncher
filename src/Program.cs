@@ -7,8 +7,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Codex Launcher")]
 [assembly: AssemblyDescription("Unofficial Windows launcher for separate Codex desktop profiles")]
 [assembly: AssemblyProduct("Codex Launcher")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 internal static class Program
 {
@@ -29,6 +29,14 @@ internal static class Program
                     throw new InvalidOperationException("The launcher resource is missing.");
                 using (FileStream output = new FileStream(script, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                     embedded.CopyTo(output);
+            }
+
+            string icon = Path.Combine(work, "CodexLauncher.ico");
+            using (Stream embeddedIcon = Assembly.GetExecutingAssembly().GetManifestResourceStream("CodexLauncher.Icon"))
+            {
+                if (embeddedIcon != null)
+                    using (FileStream output = new FileStream(icon, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                        embeddedIcon.CopyTo(output);
             }
 
             string powershell = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System),
@@ -67,7 +75,7 @@ internal static class Program
             // The persistent secondary profile is stored elsewhere and is never removed.
             if (work != null)
             {
-                try { File.Delete(Path.Combine(work, "CodexLauncher.ps1")); Directory.Delete(work); }
+                try { File.Delete(Path.Combine(work, "CodexLauncher.ps1")); File.Delete(Path.Combine(work, "CodexLauncher.ico")); Directory.Delete(work); }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
             }
