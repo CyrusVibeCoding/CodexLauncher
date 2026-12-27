@@ -472,8 +472,8 @@ internal sealed class LauncherWindow
         var error = new TextBlock { Foreground = Brush("#FCA5A5"), FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,7,0,7), MinHeight = 20 };
         panel.Children.Add(error);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        var cancel = new Button { Content = "Cancel", IsCancel = true, Margin = new Thickness(0,0,8,0), Padding = new Thickness(15,8) };
-        var save = new Button { Content = existing == null ? "Add account" : "Save", IsDefault = true, Background = Brush("#B9AEFF"), Foreground = Brush("#19152B"), Padding = new Thickness(15,8) };
+        var cancel = new Button { Content = "Cancel", IsCancel = true, Margin = new Thickness(0,0,8,0), Padding = new Thickness(15,8,15,8) };
+        var save = new Button { Content = existing == null ? "Add account" : "Save", IsDefault = true, Background = Brush("#B9AEFF"), Foreground = Brush("#19152B"), Padding = new Thickness(15,8,15,8) };
         Style style = window.TryFindResource(typeof(Button)) as Style;
         if (style != null) { cancel.Style = style; save.Style = style; }
         buttons.Children.Add(cancel); buttons.Children.Add(save); panel.Children.Add(buttons);
