@@ -1,0 +1,23 @@
+name: Promote v1.2.0 to latest
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/promote-v1.2.0.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Promote existing release without rebuilding assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh release edit v1.2.0 --prerelease=false --latest --title 'Codex Launcher v1.2.0'
+          gh release view v1.2.0 --json tagName,isPrerelease,url,assets
+          test "$(gh release view --json tagName --jq .tagName)" = "v1.2.0"
+          test "$(gh release view v1.2.0 --json isPrerelease --jq .isPrerelease)" = "false"
