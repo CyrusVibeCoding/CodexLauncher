@@ -6,9 +6,9 @@ Unofficial Windows utility for launching two separate Codex desktop profiles fro
 
 A user reported an antivirus detection on the v1.1.0 executable. Do not disable antivirus, allow-list the file, or bypass a download block. This report is not an independent malware analysis.
 
-Version 1.2.0 is a native C# WPF rebuild with the same UI, icon, and profile storage. It no longer extracts scripts, invokes script hosts, or changes PowerShell execution policy. It uses the built-in Windows Appx cmdlets through their typed .NET API. It is published as a prerelease while independent malware analysis and real-device testing are pending. The executable is unsigned. A successful compilation or checksum does not prove a file is safe.
+Version 1.2.0 is a native C# WPF rebuild with the same UI, icon, and profile storage. It no longer extracts scripts, invokes script hosts, or changes PowerShell execution policy. It uses the built-in Windows Appx cmdlets through their typed .NET API. It is the latest release after the initial user confirmed it worked on their Windows PC. Independent malware analysis is still pending; compatibility with other systems is unverified. The executable is unsigned. A successful compilation or checksum does not prove a file is safe.
 
-[View v1.2.0 prerelease](https://github.com/CyrusVibeCoding/CodexLauncher/releases/tag/v1.2.0)
+[View the latest release](https://github.com/CyrusVibeCoding/CodexLauncher/releases/latest)
 
 ## Usage
 
