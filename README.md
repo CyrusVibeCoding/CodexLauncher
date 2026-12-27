@@ -1,77 +1,41 @@
-# Codex Launcher 1.1
+# Codex Launcher 1.2
 
-Unofficial Windows desktop utility. Not affiliated with OpenAI.
+Unofficial Windows utility for launching two separate Codex desktop profiles from one installed app. Not affiliated with OpenAI.
 
-Launch two independently signed-in Codex desktop profiles using one existing Windows installation.
+## Security notice and downloads
 
-## Download
+A user reported an antivirus detection on the v1.1.0 executable. Do not disable antivirus, allow-list the file, or bypass a download block. This report is not an independent malware analysis.
 
-**[Download CodexLauncher.exe](https://github.com/CyrusVibeCoding/CodexLauncher/releases/latest/download/CodexLauncher.exe)** from the latest [GitHub release](https://github.com/CyrusVibeCoding/CodexLauncher/releases/latest) and run it. No ZIP extraction or installer is required. The executable is unsigned; Windows may display a SmartScreen warning. You can review the source and compare the SHA-256 checksum provided with the release.
+Version 1.2.0 is a native C# WPF rebuild with the same UI, icon, and profile storage. It no longer extracts scripts, invokes script hosts, or changes PowerShell execution policy. It uses the built-in Windows Appx cmdlets through their typed .NET API. It is published as a prerelease while independent malware analysis and real-device testing are pending. The executable is unsigned. A successful compilation or checksum does not prove a file is safe.
 
-The official Codex desktop app must already be installed. The original PowerShell and CMD files remain available as an alternative.
+[View v1.2.0 prerelease](https://github.com/CyrusVibeCoding/CodexLauncher/releases/tag/v1.2.0)
 
-## Get Started (script version)
-1. Extract the entire ZIP to a normal folder on your Windows PC.
-2. Double-click Launch.cmd. No installer or additional runtime is required.
-3. The launcher detects your registered OpenAI.Codex Windows app.
-4. On your first use, close any normal Codex window, then click Launch on
-   Second account. Expect a separate, fresh sign-in. If it opens your existing
-   account instead, stop: do not sign out or change accounts in that window.
-5. Sign in with your second account using the official app's own sign-in UI.
-6. Click Launch on Main account and confirm both windows show different accounts.
-   Check both accounts again after closing and reopening them. If isolation
-   fails, stop using the secondary launcher and use Codex's supported sign-in
-   options instead.
-7. Once verified, use Launch both accounts, or launch each individually.
+## Usage
 
-The first launch might trigger the official Codex Windows sandbox setup.
-Do not approve anything unexpected. If a browser callback goes to the wrong
-window, do not continue; verify each account separately.
+The official Codex Windows desktop app must already be installed. If your security software blocks any release, stop and report the detection.
 
-## What's new in 1.1
+- Main account opens the existing app normally.
+- Second account requests a separate app context and uses independent local profile directories.
+- Verify that the second window has a different sign-in before using both accounts.
+- If the same account appears twice, stop rather than signing out or modifying the main account.
+- The isolated data stays under `%LOCALAPPDATA%\CodexLauncher\Secondary` as in the earlier version.
 
-- Refined dark interface with clearer profile cards and installation status.
-- Matching custom executable, taskbar and window icon.
-- Existing isolated profile location and launch logic are unchanged.
+The package-context launch uses the documented Windows `Invoke-CommandInDesktopPackage` cmdlet. It is an experimental, unsupported Codex multi-profile technique and may break after an application or Windows update. All account entitlements, security protections, and organization policies remain in effect. This is not a way to change usage limits.
 
-## What It Does
-- Main account: opens the registered desktop app normally.
-- Second account: starts the installed executable in its MSIX package context
-  with a separate CODEX_HOME and Electron/Chromium user-data-dir.
-- Resolves the package each launch so Store version updates are not hardcoded.
-- Keeps the second profile at %LOCALAPPDATA%\CodexLauncher\Secondary.
-- Does not copy credentials, change your global environment or change permissions.
-- Uses a generated local wrapper and Windows' built-in package-context command.
-- No API keys, additional apps, background service, telemetry or automatic login.
-- Launch.cmd uses a per-process PowerShell execution policy override for this
-  unsigned local script; it does not change the user's or system's policy.
-  On a managed PC, follow your organization's script and app policies.
+## Source
 
-## Important Limitations
-This is an experimental, version-sensitive profile isolation method, not an
-official Codex feature. The initial user confirmed it worked on their Windows PC,
-but compatibility with other installations is unverified. The launcher cannot guarantee
-account isolation when the app changes, and its UI reports launch requests,
-not verified account identities. Keep your two accounts' ordinary entitlements
-and workspace policies intact. This utility does not alter usage limits.
+- `src/Program.cs`: native WPF application and package launch implementation
+- `src/Launcher.xaml`: interface
+- `assets/CodexLauncher.ico.b64`: multi-resolution icon source
+- `.github/workflows/release.yml`: Windows compiler and release pipeline
 
-### Troubleshooting
-- If no package is detected, install/update the official Windows desktop app.
-- If the second account doesn't open, try launching it alone. Check any Windows
-  Script Host error that appears. Some PCs disable VBScript or package debugging;
-  no policy changes are made by this launcher. Do not modify WindowsApps ACLs.
-- If the normal account opens twice, stop; your current version may not support
-  this technique.
-- If opening both quickly fails, launch them manually one at a time.
+The original script versions remain in the repository history. The current executable embeds only WPF markup and its icon, not executable scripts.
 
 ## Uninstall
-Close both Codex windows. Delete this extracted launcher folder. The isolated
-profile is retained intentionally. If you have backed up anything important and
-want to erase the secondary account's local data, manually delete only
-%LOCALAPPDATA%\CodexLauncher\Secondary. Do not delete your main .codex folder.
 
-## Technical basis
-Microsoft Invoke-CommandInDesktopPackage documentation.
-Community report: Running multiple isolated Codex Desktop profiles on Windows
-Store/MSIX, OpenAI Developer Community, September 2026.
-https://community.openai.com/t/running-multiple-isolated-codex-desktop-profiles-on-windows-store-msix/1400772
+Close the launcher and remove its executable. Your isolated profile is deliberately retained. Do not erase either account's data without a backup.
+
+## Technical references
+
+- [Windows package-context command](https://learn.microsoft.com/en-us/powershell/module/appx/invoke-commandindesktoppackage)
+- [Microsoft file analysis submissions](https://www.microsoft.com/en-us/wdsi/filesubmission)
