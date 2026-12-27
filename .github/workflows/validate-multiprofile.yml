@@ -1,0 +1,58 @@
+name: Validate Windows multi-profile development build
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/validate-multiprofile.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: codex-launcher-multiprofile-check
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build native C# WPF executable
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
+          $csc = Join-Path $framework 'csc.exe'
+          if (-not (Test-Path $csc)) { throw 'Windows .NET Framework compiler not found' }
+          $null = New-Item -ItemType Directory -Force -Path dist
+          $source = (Resolve-Path -LiteralPath 'src\Program.cs').Path
+          $markup = (Resolve-Path -LiteralPath 'src\Launcher.xaml').Path
+          $icon = Join-Path (Resolve-Path -LiteralPath dist).Path 'CodexLauncher.ico'
+          [IO.File]::WriteAllBytes($icon, [Convert]::FromBase64String((Get-Content -LiteralPath 'assets/CodexLauncher.ico.b64' -Raw)))
+          $output = Join-Path (Resolve-Path -LiteralPath dist).Path 'CodexLauncher.exe'
+          $automation = [System.Management.Automation.PowerShell].Assembly.Location
+          $refs = @(
+            (Join-Path $framework 'WPF\WindowsBase.dll'),
+            (Join-Path $framework 'WPF\PresentationCore.dll'),
+            (Join-Path $framework 'WPF\PresentationFramework.dll'),
+            (Join-Path $framework 'System.Xaml.dll'),
+            $automation
+          )
+          foreach ($ref in $refs) { if (-not (Test-Path -LiteralPath $ref)) { throw "Missing reference: $ref" } }
+          $compilerArgs = @(
+            '/nologo', '/target:winexe', '/platform:x64', '/optimize+',
+            "/out:$output", "/resource:$markup,CodexLauncher.UI",
+            "/resource:$icon,CodexLauncher.Icon", "/win32icon:$icon", $source
+          ) + @($refs | ForEach-Object { "/reference:$_" })
+          & $csc @compilerArgs
+          if ($LASTEXITCODE -ne 0) { throw "Compiler exited $LASTEXITCODE" }
+          $name = [Reflection.AssemblyName]::GetAssemblyName($output)
+          if ($name.Version.ToString() -ne '1.3.0.0') { throw 'Incorrect executable version' }
+          $hash = (Get-FileHash $output -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  CodexLauncher.exe" | Set-Content -Encoding ascii dist/SHA256SUMS.txt
+      - name: Native UI and profile storage smoke check
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = (Resolve-Path -LiteralPath 'dist\CodexLauncher.exe').Path
+          $process = Start-Process -FilePath $exe -ArgumentList '--validate-ui' -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "UI validation exited $($process.ExitCode)" }
+          Write-Host 'Native WPF UI, icon, and profile storage round-trip passed.'
